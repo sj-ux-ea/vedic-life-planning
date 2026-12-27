@@ -1,8 +1,8 @@
 # Vedic Life Planning
 
-See the periods of a life through its Vedic birth chart: a full chart and dasha timeline from one plain Python file, with nothing to install.
+This program works out a Vedic birth chart (kundli) from a birth date, time and place. It lists the lagna and the nine grahas with their house, nakshatra, pada and Navamsa sign, then gives the Vimshottari dasha dates. It can also draw the chart in the North Indian style.
 
-Give it a birth date, time and place. It returns the lagna, the nine grahas with house, nakshatra, pada and Navamsa sign, and the Vimshottari dasha timeline. It can also draw the chart in the North Indian style.
+It is one Python file and there is nothing to install.
 
 ![Chart of Indian independence](example.svg)
 
@@ -18,13 +18,13 @@ Add `--json` for structured output, which includes the antardashas. For births o
 
 ## How it works
 
-![Architecture: an interface, astronomy, Jyotish rules and output layer, all running on your computer](architecture.svg)
+![Architecture: input, astronomy, Jyotish rules and output, all running on your computer](architecture.svg)
 
-The calculation is fully deterministic: the same birth details always give the same chart, and no AI model is involved in working it out. An astrologer or AI assistant can interpret the result, but only if you choose to share it.
+The chart comes from fixed formulas, so the same birth details always give the same chart. No AI is used to calculate it. You can give the result to an astrologer or an AI assistant to explain.
 
-### One calculation, step by step
+### From birth time to chart: one example
 
-![The Moon in India's Independence chart, traced from local time to sign, nakshatra and life period](worked-example.svg)
+![The Moon in India's Independence chart, from local time to sign, nakshatra and dasha](worked-example.svg)
 
 ## Conventions and accuracy
 
