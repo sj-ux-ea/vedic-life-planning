@@ -1,0 +1,18 @@
+{
+  "name": "Independent India",
+  "birth": "1947-08-15T00:00",
+  "utc_offset": 5.5,
+  "birthplace": "New Delhi",
+  "lat": 28.6139,
+  "lon": 77.2090,
+  "home": {
+    "name": "Mumbai",
+    "lat": 19.0760,
+    "lon": 72.8777,
+    "timezone": "Asia/Kolkata"
+  },
+  "reference": {
+    "Lagna": "Taurus 7:43",
+    "Moon": "Cancer 3:59"
+  }
+}

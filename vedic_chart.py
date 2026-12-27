@@ -1,8 +1,9 @@
 """Vedic Life Planning: birth charts and dasha timelines in plain Python.
 
 Sidereal zodiac (Lahiri ayanamsa), whole-sign houses, nakshatras, Navamsa (D9)
-and Vimshottari dasha. The astronomy uses Paul Schlyter's low-precision orbital
-elements, including the main Moon, Jupiter and Saturn perturbations.
+and Vimshottari dasha. The planets use Paul Schlyter's low-precision orbital
+elements. The Sun and Moon use longer series from Jean Meeus, because solar
+returns and dasha dates are very sensitive to them.
 """
 import argparse
 import json
@@ -22,6 +23,12 @@ DASHA = [("Ketu", 7), ("Venus", 20), ("Sun", 6), ("Moon", 10), ("Mars", 7),
          ("Rahu", 18), ("Jupiter", 16), ("Saturn", 19), ("Mercury", 17)]
 PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 YEAR = 365.25
+LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus",
+         "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"]
+EXALTED = {"Sun": 0, "Moon": 1, "Mars": 9, "Mercury": 5, "Jupiter": 3,
+           "Venus": 11, "Saturn": 6}
+COMBUST = {"Moon": 12, "Mars": 17, "Mercury": 14, "Jupiter": 11,
+           "Venus": 10, "Saturn": 15}
 NAK = 360 / 27
 
 # value and daily change of: node N, inclination i, perihelion w,
@@ -77,17 +84,88 @@ def orbit_xyz(body, d):
             r * sind(u) * sind(i))
 
 
-def moon_correction(d):
-    n, _, w, _, _, mm = elements("Moon", d)
-    _, _, ws, _, _, ms = elements("Sun", d)
-    elong = n + w + mm - ms - ws
-    f = w + mm
-    return (-1.274 * sind(mm - 2 * elong) + 0.658 * sind(2 * elong)
-            - 0.186 * sind(ms) - 0.059 * sind(2 * mm - 2 * elong)
-            - 0.057 * sind(mm - 2 * elong + ms) + 0.053 * sind(mm + 2 * elong)
-            + 0.046 * sind(2 * elong - ms) + 0.041 * sind(mm - ms)
-            - 0.035 * sind(elong) - 0.031 * sind(mm + ms)
-            - 0.015 * sind(2 * f - 2 * elong) + 0.011 * sind(mm - 4 * elong))
+# Moon longitude terms (Meeus, Astronomical Algorithms, chapter 47):
+# multiples of D, M, M', F and the size in millionths of a degree
+MOON_TERMS = [
+    (0, 0, 1, 0, 6288774), (2, 0, -1, 0, 1274027), (2, 0, 0, 0, 658314),
+    (0, 0, 2, 0, 213618), (0, 1, 0, 0, -185116), (0, 0, 0, 2, -114332),
+    (2, 0, -2, 0, 58793), (2, -1, -1, 0, 57066), (2, 0, 1, 0, 53322),
+    (2, -1, 0, 0, 45758), (0, 1, -1, 0, -40923), (1, 0, 0, 0, -34720),
+    (0, 1, 1, 0, -30383), (2, 0, 0, -2, 15327), (0, 0, 1, 2, -12528),
+    (0, 0, 1, -2, 10980), (4, 0, -1, 0, 10675), (0, 0, 3, 0, 10034),
+    (4, 0, -2, 0, 8548), (2, 1, -1, 0, -7888), (2, 1, 0, 0, -6766),
+    (1, 0, -1, 0, -5163), (1, 1, 0, 0, 4987), (2, -1, 1, 0, 4036),
+    (2, 0, 2, 0, 3994), (4, 0, 0, 0, 3861), (2, 0, -3, 0, 3665),
+    (0, 1, -2, 0, -2689), (2, 0, -1, 2, -2602), (2, -1, -2, 0, 2390),
+    (1, 0, 1, 0, -2348), (2, -2, 0, 0, 2236), (0, 1, 2, 0, -2120),
+    (0, 2, 0, 0, -2069), (2, -2, -1, 0, 2048), (2, 0, 1, -2, -1773),
+    (2, 0, 0, 2, -1595), (4, -1, -1, 0, 1215), (0, 0, 2, 2, -1110)]
+# seconds by which dynamical time leads UT
+DELTA_T = [(1900, -3), (1920, 21), (1940, 24), (1950, 29), (1960, 33),
+           (1970, 40), (1980, 50.5), (1990, 57), (2000, 64), (2010, 66),
+           (2020, 69.4), (2050, 75)]
+
+
+def centuries(d):
+    """Julian centuries from J2000 in dynamical time."""
+    year = 2000 + (d - 1.5) / YEAR
+    lag = DELTA_T[0][1] if year < 1900 else DELTA_T[-1][1]
+    for (y0, t0), (y1, t1) in zip(DELTA_T, DELTA_T[1:]):
+        if y0 <= year < y1:
+            lag = t0 + (t1 - t0) * (year - y0) / (y1 - y0)
+    return (d - 1.5 + lag / 86400) / 36525
+
+
+def sun_longitude(d):
+    t = centuries(d) + 1  # from 1900, the epoch of this series
+    m = 358.47583 + 35999.04975 * t - 0.00015 * t * t
+    lon = (279.69668 + 36000.76892 * t + 0.0003025 * t * t
+           + (1.91946 - 0.004789 * t) * sind(m)
+           + (0.020094 - 0.0001 * t) * sind(2 * m) + 0.000293 * sind(3 * m)
+           + 0.00134 * cosd(153.23 + 22518.7541 * t)
+           + 0.00154 * cosd(216.57 + 45037.5082 * t)
+           + 0.00200 * cosd(312.69 + 32964.3577 * t)
+           + 0.00179 * sind(350.74 + 445267.1142 * t)
+           + 0.00178 * sind(231.19 + 20.20 * t))
+    return (lon - 0.00569) % 360
+
+
+def moon_arguments(d):
+    t = centuries(d)
+    return (218.3164477 + 481267.88123421 * t,   # mean longitude
+            297.8501921 + 445267.1114034 * t,    # D, distance from the Sun
+            357.5291092 + 35999.0502909 * t,     # M, Sun's anomaly
+            134.9633964 + 477198.8675055 * t,    # M', Moon's anomaly
+            93.2720950 + 483202.0175233 * t)     # F, distance from the node
+
+
+def moon_longitude(d):
+    mean, dd, m, mm, f = moon_arguments(d)
+    t = centuries(d)
+    ecc = 1 - 0.002516 * t
+    total = 3958 * sind(119.75 + 131.849 * t) + 1962 * sind(mean - f) \
+        + 318 * sind(53.09 + 479264.290 * t)
+    for a, b, c, e, size in MOON_TERMS:
+        total += size * ecc ** abs(b) * sind(a * dd + b * m + c * mm + e * f)
+    return (mean + total / 1e6) % 360
+
+
+def moon_latitude(d):
+    """Good to about 0.05 degrees, enough to spot eclipses."""
+    _, dd, _, mm, f = moon_arguments(d)
+    return (5.128 * sind(f) + 0.281 * sind(mm + f) + 0.278 * sind(mm - f)
+            + 0.173 * sind(2 * dd - f) + 0.055 * sind(2 * dd - mm + f)
+            + 0.046 * sind(2 * dd - mm - f))
+
+
+def node_longitude(d, node="true"):
+    _, dd, m, mm, f = moon_arguments(d)
+    lon = 125.0445479 - 1934.1362891 * centuries(d)
+    if node == "true":
+        lon += (-1.4979 * sind(2 * (dd - f)) - 0.1500 * sind(m)
+                - 0.1226 * sind(2 * dd) + 0.1176 * sind(2 * f)
+                - 0.0801 * sind(2 * (mm - f)))
+    return lon % 360
 
 
 def giant_correction(body, d):
@@ -106,18 +184,18 @@ def giant_correction(body, d):
             + 0.014 * sind(mj - 3 * ms + 32))
 
 
-def tropical_longitude(body, d):
+def tropical_longitude(body, d, node="true"):
     """Geocentric ecliptic longitude, equinox of date, in degrees."""
     if body == "Rahu":
-        return elements("Moon", d)[0] % 360
+        return node_longitude(d, node)
     if body == "Ketu":
-        return (elements("Moon", d)[0] + 180) % 360
+        return (node_longitude(d, node) + 180) % 360
+    if body == "Sun":
+        return sun_longitude(d)
+    if body == "Moon":
+        return moon_longitude(d)
     x, y, _ = orbit_xyz(body, d)
     lon = degrees(atan2(y, x))
-    if body == "Sun":
-        return lon % 360
-    if body == "Moon":
-        return (lon + moon_correction(d)) % 360
     if body in ("Jupiter", "Saturn"):
         r, lon = hypot(x, y), lon + giant_correction(body, d)
         x, y = r * cosd(lon), r * sind(lon)
@@ -126,7 +204,12 @@ def tropical_longitude(body, d):
 
 
 def lahiri_ayanamsa(d):
-    return 23.85306 + 50.2888 / 3600 * (d - 1.5) / YEAR
+    t = (d - 1.5) / 36525
+    return 23.857092 + (5028.796 * t + 1.105 * t * t) / 3600
+
+
+def sidereal(body, d, node="true"):
+    return (tropical_longitude(body, d, node) - lahiri_ayanamsa(d)) % 360
 
 
 def ascendant(d, lat, lon):
@@ -142,54 +225,114 @@ def describe(lon):
     return {"longitude": round(lon, 4), "sign": SIGNS[sign],
             "degree": round(lon - 30 * sign, 4),
             "nakshatra": NAKSHATRAS[int(lon // NAK)],
+            "nakshatra_lord": DASHA[int(lon // NAK) % 9][0],
             "pada": int(lon % NAK // (NAK / 4)) + 1,
             "navamsa": SIGNS[int(lon // (30 / 9)) % 12]}
 
 
-def vimshottari(moon_lon, birth):
-    """Mahadashas from birth, each with its antardashas."""
-    lord = int(moon_lon // NAK) % 9
-    start = birth - timedelta(
-        days=moon_lon % NAK / NAK * DASHA[lord][1] * YEAR)
-    out = []
-    for k in range(9):
-        name, years = DASHA[(lord + k) % 9]
-        end, sub_start, subs = start + timedelta(days=years * YEAR), start, []
-        for j in range(9):
-            sub, sub_years = DASHA[(lord + k + j) % 9]
-            sub_end = sub_start + timedelta(
-                days=years * sub_years / 120 * YEAR)
-            if sub_end > birth:
-                subs.append({"lord": sub,
-                             "start": max(sub_start, birth).date().isoformat(),
-                             "end": sub_end.date().isoformat()})
-            sub_start = sub_end
-        out.append({"lord": name, "start": max(start, birth).date().isoformat(),
-                    "end": end.date().isoformat(), "antardashas": subs})
-        start = end
+def status(body, info, sun_lon):
+    """Exalted, debilitated, own sign, vargottama, retrograde, combust."""
+    sign, out = SIGNS.index(info["sign"]), []
+    if body in EXALTED:
+        if sign == EXALTED[body]:
+            out.append("exalted")
+        elif sign == (EXALTED[body] + 6) % 12:
+            out.append("debilitated")
+        elif LORDS[sign] == body:
+            out.append("own sign")
+    if info["navamsa"] == info["sign"]:
+        out.append("vargottama")
+    if info["retrograde"] and body not in ("Rahu", "Ketu"):
+        out.append("retrograde")
+    gap = abs((info["longitude"] - sun_lon + 180) % 360 - 180)
+    if gap < COMBUST.get(body, 0):
+        out.append("combust")
     return out
 
 
-def kundli(birth, utc_offset, lat, lon):
-    """Chart for a naive local datetime; east and north are positive."""
+def mahadashas(moon_lon, birth):
+    lord = int(moon_lon // NAK) % 9
+    start = birth - timedelta(
+        days=moon_lon % NAK / NAK * DASHA[lord][1] * YEAR)
+    for k in range(9):
+        index = (lord + k) % 9
+        end = start + timedelta(days=DASHA[index][1] * YEAR)
+        yield index, start, end
+        start = end
+
+
+def split(index, start, end):
+    """The nine sub-periods of a dasha of any level."""
+    total, at = end - start, start
+    for j in range(9):
+        sub = (index + j) % 9
+        stop = end if j == 8 else at + total * (DASHA[sub][1] / 120)
+        yield sub, at, stop
+        at = stop
+
+
+def vimshottari(moon_lon, birth):
+    """Mahadashas from birth, each with its antardashas."""
+    out = []
+    for index, start, end in mahadashas(moon_lon, birth):
+        subs = [{"lord": DASHA[i][0], "start": max(a, birth).date().isoformat(),
+                 "end": b.date().isoformat()}
+                for i, a, b in split(index, start, end) if b > birth]
+        out.append({"lord": DASHA[index][0],
+                    "start": max(start, birth).date().isoformat(),
+                    "end": end.date().isoformat(), "antardashas": subs})
+    return out
+
+
+def dasha_rows(moon_lon, birth, since, until, levels=5):
+    """Rows of ([lords], start, end) at the chosen level, 1 to 5.
+
+    The levels are mahadasha, antardasha, pratyantar, sookshma and prana.
+    """
+    def walk(index, start, end, names):
+        if end <= max(since, birth) or start >= until:
+            return
+        names = names + [DASHA[index][0]]
+        if len(names) == levels:
+            yield names, start, end
+            return
+        for part in split(index, start, end):
+            yield from walk(*part, names)
+
+    if not 1 <= levels <= 5:
+        raise ValueError("levels must be between 1 and 5")
+    for part in mahadashas(moon_lon, birth):
+        yield from walk(*part, [])
+
+
+def positions(utc, lat, lon, node="true"):
+    """Lagna and grahas for a moment in UTC, with houses and status."""
     if not -66 <= lat <= 66:
         raise ValueError("latitude must be between -66 and 66 degrees")
     if not -180 <= lon <= 180:
         raise ValueError("longitude must be between -180 and 180 degrees")
-    d = day_number(birth - timedelta(hours=utc_offset))
+    d = day_number(utc)
     ayanamsa = lahiri_ayanamsa(d)
     lagna = describe((ascendant(d, lat, lon) - ayanamsa) % 360)
     first = SIGNS.index(lagna["sign"])
     planets = {}
     for body in PLANETS + ["Rahu", "Ketu"]:
-        info = describe((tropical_longitude(body, d) - ayanamsa) % 360)
+        info = describe(sidereal(body, d, node))
         info["house"] = (SIGNS.index(info["sign"]) - first) % 12 + 1
-        move = (tropical_longitude(body, d + 0.5)
-                - tropical_longitude(body, d - 0.5) + 180) % 360 - 180
+        move = (tropical_longitude(body, d + 0.5, node)
+                - tropical_longitude(body, d - 0.5, node) + 180) % 360 - 180
         info["retrograde"] = move < 0
         planets[body] = info
-    return {"ayanamsa": round(ayanamsa, 4), "lagna": lagna, "planets": planets,
-            "dashas": vimshottari(planets["Moon"]["longitude"], birth)}
+    for body, info in planets.items():
+        info["status"] = status(body, info, planets["Sun"]["longitude"])
+    return {"ayanamsa": round(ayanamsa, 4), "lagna": lagna, "planets": planets}
+
+
+def kundli(birth, utc_offset, lat, lon, node="true"):
+    """Chart for a naive local datetime; east and north are positive."""
+    chart = positions(birth - timedelta(hours=utc_offset), lat, lon, node)
+    chart["dashas"] = vimshottari(chart["planets"]["Moon"]["longitude"], birth)
+    return chart
 
 
 def dms(x):
@@ -202,11 +345,10 @@ def to_text(chart):
     lines = [row.format("", "Sign", "Degree", "House", "Nakshatra", "Pada",
                         "Navamsa", "").rstrip()]
     for name, p in [("Lagna", chart["lagna"]), *chart["planets"].items()]:
-        retro = p.get("retrograde") and name not in ("Rahu", "Ketu")
         lines.append(row.format(
             name, p["sign"], dms(p["degree"]), p.get("house", 1),
             p["nakshatra"], p["pada"], p["navamsa"],
-            "R" if retro else "").rstrip())
+            ", ".join(p.get("status", []))).rstrip())
     lines += ["", "Vimshottari mahadashas"]
     lines += [f"{m['lord']:<8} {m['start']} to {m['end']}"
               for m in chart["dashas"]]
@@ -249,12 +391,14 @@ def main():
     ap.add_argument("--lon", type=float, required=True, help="east positive")
     ap.add_argument("--utc-offset", type=float, default=5.5,
                     help="hours ahead of UTC (default 5.5, India)")
+    ap.add_argument("--node", choices=("true", "mean"), default="true",
+                    help="which lunar node to use for Rahu and Ketu")
     ap.add_argument("--json", action="store_true", help="print JSON")
     ap.add_argument("--svg", metavar="FILE", help="also save a chart drawing")
     a = ap.parse_args()
     try:
         birth = datetime.strptime(f"{a.date} {a.time}", "%Y-%m-%d %H:%M")
-        chart = kundli(birth, a.utc_offset, a.lat, a.lon)
+        chart = kundli(birth, a.utc_offset, a.lat, a.lon, a.node)
     except ValueError as err:
         ap.error(str(err))
     print(json.dumps(chart, indent=2) if a.json else to_text(chart))
