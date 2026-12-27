@@ -43,6 +43,8 @@ class Person:
         self.offset = p.get("utc_offset", 5.5)
         self.lat, self.lon = p["lat"], p["lon"]
         self.node = p.get("node", "true")
+        if self.node not in ("true", "mean"):
+            raise ValueError('node must be "true" or "mean"')
         self.places = {p.get("birthplace", "Birthplace"): (self.lat, self.lon)}
         home = p.get("home")
         if home:
