@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<title id="t">From birth time to chart: one example</title><desc id="d">The Moon in the chart of Indian independence: local time to UTC, tropical position 117.16 degrees, minus ayanamsa 23.12, sidereal 94.04, giving Cancer in the 3rd house, Pushya nakshatra and a Saturn period.</desc>
+<title id="t">From birth time to chart: one example</title><desc id="d">The Moon in the chart of Indian independence: local time to UTC, tropical position 117.11 degrees, minus ayanamsa 23.13, sidereal 93.98, giving Cancer in the 3rd house, Pushya nakshatra and a Saturn period.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6472"/></marker></defs>
 <rect width="1000" height="560" rx="10" fill="#ffffff"/>
 <text x="30" y="42" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">From birth time to chart: one example</text>
@@ -14,24 +14,24 @@
 <text x="377.5" y="186" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">18:30</text>
 <rect x="520" y="80" width="205" height="132" rx="10" fill="#eaf2fa" stroke="#1f5a94" stroke-width="1.5"/>
 <text x="536" y="108" font-size="16" fill="#1f5a94" font-weight="700" text-anchor="start">3  Moon, tropical</text>
-<text x="622.5" y="154" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">117.16°</text>
+<text x="622.5" y="154" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">117.11°</text>
 <text x="622.5" y="186" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">from the orbit formulas</text>
 <rect x="765" y="80" width="205" height="132" rx="10" fill="#fbf4dd" stroke="#7a5a00" stroke-width="1.5"/>
 <text x="781" y="108" font-size="16" fill="#7a5a00" font-weight="700" text-anchor="start">4  Moon, sidereal</text>
-<text x="867.5" y="154" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">94.04°</text>
+<text x="867.5" y="154" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">93.98°</text>
 <text x="867.5" y="186" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">after the zodiac shift</text>
 <path d="M236 146 L273 146" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <path d="M481 146 L518 146" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <path d="M726 146 L763 146" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <text x="255" y="236" font-size="15" fill="#1f2937" font-weight="600" text-anchor="middle">− 5 h 30 min</text>
-<text x="745" y="236" font-size="15" fill="#1f2937" font-weight="600" text-anchor="middle">− 23.12° ayanamsa</text>
+<text x="745" y="236" font-size="15" fill="#1f2937" font-weight="600" text-anchor="middle">− 23.13° ayanamsa</text>
 <path d="M867 212 L867 276 L173 276 L173 314" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <path d="M500 276 L500 314" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <path d="M827 276 L827 314" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
 <rect x="30" y="316" width="286" height="196" rx="10" fill="#fbf4dd" stroke="#7a5a00" stroke-width="1.5"/>
 <text x="173" y="346" font-size="17" fill="#7a5a00" font-weight="700" text-anchor="middle">Sign and house</text>
 <text x="173" y="370" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">÷ 30° per sign</text>
-<text x="173" y="424" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">Cancer 4°02&#x27;</text>
+<text x="173" y="424" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">Cancer 3°59&#x27;</text>
 <text x="173" y="462" font-size="15" fill="#5b6472" font-weight="400" text-anchor="middle">3rd house, counted from the</text>
 <text x="173" y="483" font-size="15" fill="#5b6472" font-weight="400" text-anchor="middle">Taurus rising sign</text>
 <rect x="357" y="316" width="286" height="196" rx="10" fill="#fbf4dd" stroke="#7a5a00" stroke-width="1.5"/>
@@ -45,6 +45,6 @@
 <text x="827" y="370" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">start from the nakshatra&#x27;s ruler</text>
 <text x="827" y="424" font-size="25" fill="#1f2937" font-weight="700" text-anchor="middle">Saturn</text>
 <text x="827" y="462" font-size="15" fill="#5b6472" font-weight="400" text-anchor="middle">Mahadasha running until</text>
-<text x="827" y="483" font-size="15" fill="#5b6472" font-weight="400" text-anchor="middle">11 August 1965</text>
+<text x="827" y="483" font-size="15" fill="#5b6472" font-weight="400" text-anchor="middle">10 September 1965</text>
 <text x="500" y="542" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">The other planets are worked out the same way.</text>
 </svg>
