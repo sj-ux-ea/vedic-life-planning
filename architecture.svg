@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Vedic Life Planning architecture</title><desc id="d">Birth details pass through an interface, an astronomy layer, a Jyotish rules layer and an output layer, all on the user&#x27;s computer. JSON can optionally be handed to an astrologer or AI assistant for interpretation.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6472"/></marker></defs>
+<rect width="1000" height="800" rx="10" fill="#ffffff"/>
+<text x="30" y="42" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">Architecture</text>
+<text x="970" y="42" font-size="16" fill="#5b6472" font-weight="400" text-anchor="end">One Python file, four layers, no dependencies</text>
+<rect x="20" y="64" width="960" height="612" rx="12" fill="#f7f8fa" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="40" y="90" font-size="14" fill="#5b6472" font-weight="600" text-anchor="start">YOUR COMPUTER: no network calls, nothing stored unless you save the drawing</text>
+<rect x="40" y="104" width="920" height="104" rx="10" fill="#fbefeb" stroke="#7a2e1d" stroke-width="1.5"/>
+<text x="58" y="152" font-size="19" fill="#7a2e1d" font-weight="700" text-anchor="start">Interface</text>
+<rect x="40" y="242" width="920" height="104" rx="10" fill="#eaf2fa" stroke="#1f5a94" stroke-width="1.5"/>
+<text x="58" y="290" font-size="19" fill="#1f5a94" font-weight="700" text-anchor="start">Astronomy</text>
+<rect x="40" y="400" width="920" height="104" rx="10" fill="#fbf4dd" stroke="#7a5a00" stroke-width="1.5"/>
+<text x="58" y="448" font-size="19" fill="#7a5a00" font-weight="700" text-anchor="start">Jyotish rules</text>
+<rect x="40" y="558" width="920" height="104" rx="10" fill="#e9f5ee" stroke="#2b6b45" stroke-width="1.5"/>
+<text x="58" y="606" font-size="19" fill="#2b6b45" font-weight="700" text-anchor="start">Output</text>
+<text x="58" y="175" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="start">What you type</text>
+<text x="58" y="313" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="start">Where things are</text>
+<text x="58" y="471" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="start">What the rules say</text>
+<text x="58" y="629" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="start">What you get</text>
+<rect x="220" y="114" width="722" height="84" rx="8" fill="#ffffff" stroke="#7a2e1d" stroke-width="1.5"/>
+<text x="581" y="141" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Command line</text>
+<text x="581" y="163" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">date, time, latitude, longitude, UTC offset</text>
+<text x="581" y="184" font-size="13.5" fill="#7a2e1d" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">main()</text>
+<rect x="220" y="252" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#1f5a94" stroke-width="1.5"/>
+<text x="335.7" y="279" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Time</text>
+<text x="335.7" y="301" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">days from 2000</text>
+<text x="335.7" y="322" font-size="13.5" fill="#1f5a94" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">day_number()</text>
+<rect x="465.3" y="252" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#1f5a94" stroke-width="1.5"/>
+<text x="581" y="279" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Planets and nodes</text>
+<text x="581" y="301" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">Sun to Saturn, Rahu, Ketu</text>
+<text x="581" y="322" font-size="13.5" fill="#1f5a94" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">tropical_longitude()</text>
+<rect x="710.7" y="252" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#1f5a94" stroke-width="1.5"/>
+<text x="826.3" y="279" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Rising degree</text>
+<text x="826.3" y="301" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">eastern horizon</text>
+<text x="826.3" y="322" font-size="13.5" fill="#1f5a94" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">ascendant()</text>
+<rect x="220" y="410" width="170" height="84" rx="8" fill="#ffffff" stroke="#7a5a00" stroke-width="1.5"/>
+<text x="305" y="437" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Zodiac shift</text>
+<text x="305" y="459" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">Lahiri ayanamsa</text>
+<text x="305" y="480" font-size="13.5" fill="#7a5a00" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">lahiri_ayanamsa()</text>
+<rect x="404" y="410" width="170" height="84" rx="8" fill="#ffffff" stroke="#7a5a00" stroke-width="1.5"/>
+<text x="489" y="437" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Sign and star</text>
+<text x="489" y="459" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">nakshatra, Navamsa</text>
+<text x="489" y="480" font-size="13.5" fill="#7a5a00" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">describe()</text>
+<rect x="588" y="410" width="170" height="84" rx="8" fill="#ffffff" stroke="#7a5a00" stroke-width="1.5"/>
+<text x="673" y="437" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Houses</text>
+<text x="673" y="459" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">whole-sign</text>
+<text x="673" y="480" font-size="13.5" fill="#7a5a00" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">kundli()</text>
+<rect x="772" y="410" width="170" height="84" rx="8" fill="#ffffff" stroke="#7a5a00" stroke-width="1.5"/>
+<text x="857" y="437" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Life periods</text>
+<text x="857" y="459" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">Vimshottari dasha</text>
+<text x="857" y="480" font-size="13.5" fill="#7a5a00" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">vimshottari()</text>
+<rect x="220" y="568" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#2b6b45" stroke-width="1.5"/>
+<text x="335.7" y="595" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Text</text>
+<text x="335.7" y="617" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">readable table</text>
+<text x="335.7" y="638" font-size="13.5" fill="#2b6b45" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">to_text()</text>
+<rect x="465.3" y="568" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#2b6b45" stroke-width="1.5"/>
+<text x="581" y="595" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">JSON</text>
+<text x="581" y="617" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">full chart data</text>
+<text x="581" y="638" font-size="13.5" fill="#2b6b45" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">--json</text>
+<rect x="710.7" y="568" width="231.3" height="84" rx="8" fill="#ffffff" stroke="#2b6b45" stroke-width="1.5"/>
+<text x="826.3" y="595" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Drawing</text>
+<text x="826.3" y="617" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">North Indian SVG</text>
+<text x="826.3" y="638" font-size="13.5" fill="#2b6b45" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, monospace">to_svg()</text>
+<path d="M581 208 L581 240" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="597" y="230" font-size="14.5" fill="#1f2937" font-weight="600" text-anchor="start">UTC time and place</text>
+<path d="M581 346 L581 398" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="597" y="378" font-size="14.5" fill="#1f2937" font-weight="600" text-anchor="start">positions in the tropical zodiac</text>
+<path d="M581 504 L581 556" fill="none" stroke="#5b6472" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="597" y="536" font-size="14.5" fill="#1f2937" font-weight="600" text-anchor="start">one chart object</text>
+<path d="M581 662 L581 712" fill="none" stroke="#5b6472" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="597" y="700" font-size="14.5" fill="#1f2937" font-weight="600" text-anchor="start">optional: you choose to share it</text>
+<rect x="300" y="714" width="562" height="66" rx="10" fill="#ffffff" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="581" y="742" font-size="17" fill="#1f2937" font-weight="600" text-anchor="middle">Astrologer or AI assistant</text>
+<text x="581" y="764" font-size="14.5" fill="#5b6472" font-weight="400" text-anchor="middle">Interprets the chart. Never calculates it.</text>
+</svg>
