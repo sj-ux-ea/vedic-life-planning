@@ -1,0 +1,6 @@
+__pycache__/
+# keep birth details and anything made from them out of the repo
+/people/
+/*.json
+*.ics
+*.html
