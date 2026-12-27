@@ -18,18 +18,13 @@ Add `--json` for structured output, which includes the antardashas. For births o
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Birth date, time, place] --> B[Planet positions]
-    B --> C[Lahiri ayanamsa]
-    C --> D[Sidereal chart]
-    D --> E[Houses, nakshatras, Navamsa]
-    D --> F[Vimshottari dasha]
-    E --> G[Text, JSON or SVG]
-    F --> G
-```
+![Architecture: an interface, astronomy, Jyotish rules and output layer, all running on your computer](architecture.svg)
 
-The calculation is fully deterministic: no AI model is involved in working out the chart. The JSON output is meant to be handed to an AI assistant or an astrologer for interpretation.
+The calculation is fully deterministic: the same birth details always give the same chart, and no AI model is involved in working it out. An astrologer or AI assistant can interpret the result, but only if you choose to share it.
+
+### One calculation, step by step
+
+![The Moon in India's Independence chart, traced from local time to sign, nakshatra and life period](worked-example.svg)
 
 ## Conventions and accuracy
 
