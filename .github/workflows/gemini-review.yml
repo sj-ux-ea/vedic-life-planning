@@ -47,16 +47,20 @@ jobs:
 
       - name: Ask Gemini
         id: gemini
+        # If this model is busy or its daily limit is used up, the next step runs
+        continue-on-error: true
+        timeout-minutes: 3
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0
         env:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: gemini-3.8-flash
-          # No tools: Gemini can only read the text below and answer
-          settings: |
-            {"tools": {"core": []}}
-          prompt: |
+          # No tools: Gemini can only read the text below and answer.
+          # Two tries only, because every try counts towards the daily limit.
+          settings: &settings |
+            {"tools": {"core": []}, "general": {"maxAttempts": 2}}
+          prompt: &prompt |
             Review a code change in Vedic Life Planning, a Python program that
             works out Vedic birth charts and dasha dates. You see only the
             change, not the whole project, and you cannot run the tests.
@@ -89,12 +93,26 @@ jobs:
 
             ${{ steps.diff.outputs.text }}
 
+      - name: Ask the backup model
+        id: backup
+        if: steps.gemini.outcome == 'failure'
+        timeout-minutes: 4
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: gemini-3.5-flash-lite
+          settings: *settings
+          prompt: *prompt
+
       - name: Post the review
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          REVIEW: ${{ steps.gemini.outputs.summary }}
+          REVIEW: ${{ steps.gemini.outcome == 'success' && steps.gemini.outputs.summary || steps.backup.outputs.summary }}
+          MODEL: ${{ steps.gemini.outcome == 'success' && 'Gemini 3.8 Flash' || 'Gemini 3.5 Flash-Lite' }}
         run: |
           if [ -z "$REVIEW" ]; then echo "::error::Gemini returned no review"; exit 1; fi
-          printf '## Gemini review\n\n%s\n\n_Written by AI. Check it before acting on it._\n' "$REVIEW" > "$RUNNER_TEMP/review.md"
+          printf '## Gemini review\n\n%s\n\n_Written by %s, an AI model. Check it before acting on it._\n' "$REVIEW" "$MODEL" > "$RUNNER_TEMP/review.md"
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/review.md"
