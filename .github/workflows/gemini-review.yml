@@ -1,4 +1,5 @@
-# Gemini reads each pull request and leaves one comment.
+# First, a check stops the pull request if it adds personal details.
+# Then Gemini reads the change and leaves one comment.
 # It needs a repository secret called GEMINI_API_KEY.
 name: Gemini review
 
@@ -16,7 +17,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  personal-details:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for personal details
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BLOCKED_WORDS: ${{ secrets.BLOCKED_WORDS }}
+        run: python3 .github/scripts/check_personal_details.py "$BASE" "$HEAD"
+
   review:
+    # Nothing is sent to Gemini until the check above has passed
+    needs: personal-details
     # Pull requests from forks can't use the key, so they are skipped
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
